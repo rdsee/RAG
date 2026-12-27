@@ -2,6 +2,7 @@ import weaviate
 from weaviate.classes.config import Configure, DataType, Property
 from weaviate.classes.data import DataObject
 from weaviate.util import generate_uuid5
+from weaviate.classes.query import MetadataQuery
 
 COLLECTION_NAME = "Chunk"
 
@@ -40,6 +41,22 @@ def count_chunks(client):
     collection = client.collections.get(COLLECTION_NAME)
     return collection.aggregate.over_all(total_count=True).total_count
 
+def search_chunks(client, vector, top_k=3):
+    collection = client.collections.get(COLLECTION_NAME)
+    response = collection.query.near_vector(
+        near_vector=vector,
+        limit=top_k,
+        return_metadata=MetadataQuery(distance=True),
+    )
+    results = []
+    for item in response.objects:
+        results.append({
+            "source_name": item.properties["source_name"],
+            "chunk_id": item.properties["chunk_id"],
+            "text": item.properties["text"],
+            "distance": item.metadata.distance,
+        })
+    return results
 
 if __name__ == "__main__":
     client = connect()
