@@ -1,5 +1,6 @@
 from src.embedder import get_embeddings
 from src.database import connect, search_chunks
+from src.generator import generate_answer, generate_without_context
 
 QUESTIONS = [
     "За сколько дней вернут деньги?",
@@ -17,10 +18,11 @@ def main():
     for question, vector in zip(QUESTIONS, vectors):
         print("==========")
         print("Вопрос:", question)
-        for result in search_chunks(client, vector):
-            print("-----")
-            print(result["source_name"], "|", result["chunk_id"], "| distance:", round(result["distance"], 3))
-            print(result["text"])
+        results = search_chunks(client, vector)
+        print("--- БЕЗ ПОИСКА:")
+        print(generate_without_context(question))
+        print("--- С ПОИСКОМ:")
+        print(generate_answer(question, results))
 
     client.close()
 

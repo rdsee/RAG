@@ -58,8 +58,11 @@ def search_chunks(client, vector, top_k=3):
         })
     return results
 
+
+
 if __name__ == "__main__":
     client = connect()
     create_collection(client)
     print("Коллекции в базе:", list(client.collections.list_all()))
     client.close()
+

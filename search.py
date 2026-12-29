@@ -1,5 +1,6 @@
 from src.embedder import get_embeddings
 from src.database import connect, search_chunks
+from src.generator import generate_answer
 
 def main():
     query = input("Вопрос: ")
@@ -9,10 +10,11 @@ def main():
     results = search_chunks(client, vector)
     client.close()
 
+    answer = generate_answer(query, results)
+    print("Ответ:", answer)
+
     for result in results:
-        print("-----")
         print(result["source_name"], "|", result["chunk_id"], "| distance:", round(result["distance"], 3))
-        print(result["text"])
 
 if __name__ == "__main__":
     main()
