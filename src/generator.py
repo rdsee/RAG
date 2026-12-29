@@ -2,6 +2,8 @@ from src.embedder import client
 
 MODEL = "gemini-3.5-flash-lite"
 
+MAX_DISTANCE = 0.4
+
 SYSTEM_PROMPT = """Ты помощник онлайн-школы «Северный Код».
 Отвечай на вопрос только по контексту, который дан в сообщении.
 Не придумывай факты и не используй свои знания.
@@ -18,6 +20,8 @@ def build_context(chunks):
 
 
 def generate_answer(question, chunks):
+    if chunks[0]["distance"] > MAX_DISTANCE:
+        return "Не нашёл в документах ничего похожего на ваш вопрос."
     context = build_context(chunks)
     response = client.chat.completions.create(
         model=MODEL,
