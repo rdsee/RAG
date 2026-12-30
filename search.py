@@ -13,6 +13,7 @@ def main():
     answer = generate_answer(query, results)
     print("Ответ:", answer)
 
+    print("Найденные чанки:")
     for result in results:
         print(result["source_name"], "|", result["chunk_id"], "| distance:", round(result["distance"], 3))
 
